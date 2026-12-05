@@ -11,7 +11,6 @@ import PreLoader from "@/component/main/layout/PreLoader";
 import {
   logo,
   contactInfo,
-  socialLinks,
   navItems as baseNavItems,
   ctaButton,
 } from "@/data/headerData";
@@ -20,6 +19,7 @@ import {
   getLatestFeaturedTourForNav,
   getLatestTourForNav,
   getMinDeparturePriceForTour,
+  getSiteSettings,
 } from "@/data/loader";
 import { getStrapiMedia } from "@/component/main/home/StrapiImage";
 import type { NavItem } from "@/types/index";
@@ -31,10 +31,25 @@ export default async function MainLayout({
 }>) {
   // Fetch nav mega-menu data in parallel (errors are silently swallowed so the
   // layout never breaks if Strapi is unavailable).
-  const [destinationsRes, featuredTourRes] = await Promise.allSettled([
+  const [destinationsRes, featuredTourRes, siteSettingsRes] = await Promise.allSettled([
     getTopDestinationsForNav(),
     getLatestFeaturedTourForNav(),
+    getSiteSettings(),
   ]);
+
+  const settings = siteSettingsRes.status === "fulfilled" ? siteSettingsRes.value?.data : null;
+
+  const siteContactInfo = {
+    email: settings?.email || contactInfo.email,
+    address: settings?.address || contactInfo.address,
+  };
+
+  const siteSocials = [
+    { id: "fb", href: settings?.facebookUrl || "#", iconClass: "fab fa-facebook-f" },
+    { id: "tw", href: settings?.twitterUrl || "#", iconClass: "fab fa-twitter" },
+    { id: "ig", href: settings?.instagramUrl || "#", iconClass: "fab fa-instagram" },
+    { id: "yt", href: settings?.youtubeUrl || "#", iconClass: "fab fa-youtube" },
+  ];
 
   const rawDestinations =
     destinationsRes.status === "fulfilled"
@@ -133,8 +148,8 @@ export default async function MainLayout({
       {/* Header */}
       <Header
         logo={logo}
-        contactInfo={contactInfo}
-        socials={socialLinks}
+        contactInfo={siteContactInfo}
+        socials={siteSocials}
         navItems={navItems}
         ctaButton={ctaButton}
       />

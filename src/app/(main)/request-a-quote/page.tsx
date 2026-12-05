@@ -2,7 +2,8 @@ import { Metadata } from 'next'
 import { Suspense } from 'react'
 import Breadcrumbs from '@/component/main/shared/Breadcrumbs'
 import RequestAQuoteForm from '@/component/main/RequestAQuoteForm'
-import { getDestinations } from '@/data/loader'
+import { getDestinations, getSiteSettings } from '@/data/loader'
+import { resolveBreadcrumbImage } from '@/utils/breadcrumb-image'
 
 export const metadata: Metadata = {
   title: 'Request a Quote',
@@ -19,12 +20,15 @@ async function QuoteFormLoader() {
   return <RequestAQuoteForm destinations={destinations} />
 }
 
-export default function RequestAQuotePage() {
+export default async function RequestAQuotePage() {
+  const settingsRes = await getSiteSettings().catch(() => null)
+  const settings = settingsRes?.data
+
   return (
     <>
       <Breadcrumbs
         pageTitle="Request A Quote"
-        bgImage="/img/breadcrumb/breadcrumb.jpg"
+        bgImage={resolveBreadcrumbImage(null, settings?.defaultBreadcrumbImage?.url)}
         items={[
           { label: 'Home', href: '/' },
           { label: 'Request A Quote', href: '/request-a-quote' },

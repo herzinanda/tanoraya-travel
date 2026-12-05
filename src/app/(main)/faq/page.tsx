@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import FAQSection, { FAQItem } from "@/component/main/faq/FAQSection";
 import Breadcrumbs from "@/component/main/shared/Breadcrumbs";
-import { getFAQs } from '@/data/loader';
+import { getFAQs, getFAQPage, getSiteSettings } from '@/data/loader';
+import { resolveBreadcrumbImage } from '@/utils/breadcrumb-image';
 
 export const metadata: Metadata = {
   title: 'FAQ',
@@ -22,11 +23,18 @@ export default async function FAQPage() {
     }))
   } catch {}
 
+  const [faqPageRes, settingsRes] = await Promise.all([
+    getFAQPage().catch(() => null),
+    getSiteSettings().catch(() => null),
+  ])
+  const faqPage = faqPageRes?.data
+  const settings = settingsRes?.data
+
   return (
     <>
       <Breadcrumbs
         pageTitle="Frequently Asked Questions"
-        bgImage="/img/breadcrumb/breadcrumb.jpg"
+        bgImage={resolveBreadcrumbImage(faqPage?.breadcrumbImage?.url, settings?.defaultBreadcrumbImage?.url)}
         items={[
           { label: 'Home', href: '/' },
           { label: 'FAQ', href: '/faq' },

@@ -1,14 +1,8 @@
 import { Metadata } from 'next'
 import NewsClassicsSection from '@/component/main/articles/NewsClassicsSection'
 import Breadcrumbs from '@/component/main/shared/Breadcrumbs'
-import { getBlogPage } from '@/data/loader'
-import { getStrapiURL } from '@/utils/get-strapi-url'
-
-function getImageUrl(url: string | null | undefined): string | null {
-  if (!url) return null
-  if (url.startsWith('http')) return url
-  return new URL(url, getStrapiURL()).href
-}
+import { getBlogPage, getSiteSettings } from '@/data/loader'
+import { resolveBreadcrumbImage } from '@/utils/breadcrumb-image'
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
@@ -33,16 +27,16 @@ export default async function Articles({
   const currentPage = Math.max(1, Number(page ?? 1))
 
   let pageTitle = 'Travel Blog'
-  let bgImage = '/img/breadcrumb/breadcrumb.jpg'
+  let bgImage = resolveBreadcrumbImage()
 
   try {
-    const res = await getBlogPage()
-    const data = res?.data
-    if (data) {
-      pageTitle = data.title ?? pageTitle
-      const img = getImageUrl(data.breadcrumbImage?.url)
-      if (img) bgImage = img
-    }
+    const [blogPageRes, settingsRes] = await Promise.all([
+      getBlogPage().catch(() => null),
+      getSiteSettings().catch(() => null),
+    ])
+    const data = blogPageRes?.data
+    if (data?.title) pageTitle = data.title
+    bgImage = resolveBreadcrumbImage(data?.breadcrumbImage?.url, settingsRes?.data?.defaultBreadcrumbImage?.url)
   } catch {}
 
   return (

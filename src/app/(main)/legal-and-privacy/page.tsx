@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import Breadcrumbs from '@/component/main/shared/Breadcrumbs'
 import ReactMarkdown from 'react-markdown'
-import { getPrivacyPolicy, getTermsOfUse } from '@/data/loader'
+import { getPrivacyPolicy, getTermsOfUse, getSiteSettings } from '@/data/loader'
+import { resolveBreadcrumbImage } from '@/utils/breadcrumb-image'
 
 export const metadata: Metadata = {
   title: 'Legal & Privacy Policy',
@@ -78,11 +79,13 @@ export default async function LegalAndPrivacy() {
   let termsMarkdown: string | null = null
   let privacyUpdated: string | null = null
   let termsUpdated: string | null = null
+  let breadcrumbImageUrl: string | null = null
 
   try {
-    const [privacyRes, termsRes] = await Promise.allSettled([
+    const [privacyRes, termsRes, settingsRes] = await Promise.allSettled([
       getPrivacyPolicy(),
       getTermsOfUse(),
+      getSiteSettings(),
     ])
     if (privacyRes.status === 'fulfilled' && privacyRes.value?.data?.content) {
       privacyMarkdown = privacyRes.value.data.content
@@ -92,6 +95,11 @@ export default async function LegalAndPrivacy() {
       termsMarkdown = termsRes.value.data.content
       termsUpdated = termsRes.value.data.lastUpdated ?? null
     }
+    const privacyBreadcrumbUrl =
+      privacyRes.status === 'fulfilled' ? privacyRes.value?.data?.breadcrumbImage?.url : null
+    const defaultBreadcrumbUrl =
+      settingsRes.status === 'fulfilled' ? settingsRes.value?.data?.defaultBreadcrumbImage?.url : null
+    breadcrumbImageUrl = resolveBreadcrumbImage(privacyBreadcrumbUrl, defaultBreadcrumbUrl)
   } catch {}
 
   const privacyContent = privacyMarkdown ?? STATIC_PRIVACY
@@ -101,7 +109,7 @@ export default async function LegalAndPrivacy() {
     <>
       <Breadcrumbs
         pageTitle="Legal & Privacy"
-        bgImage="/img/breadcrumb/breadcrumb.jpg"
+        bgImage={breadcrumbImageUrl ?? resolveBreadcrumbImage()}
         items={[
           { label: 'Home', href: '/' },
           { label: 'Legal & Privacy', href: '/legal-and-privacy' },

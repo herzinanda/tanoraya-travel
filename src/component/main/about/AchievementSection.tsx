@@ -1,20 +1,29 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
+import { Users, Compass, Star, Award, Globe, Heart, ShieldCheck, Trophy, Medal, CheckCircle2, type LucideIcon } from 'lucide-react'
 import type { AchievementProps } from '@/types'
 
-const STATIC_ICONS = [
-  '/img/icon/traveller.svg',
-  '/img/icon/complete.svg',
-  '/img/icon/reviews.svg',
-  '/img/icon/award.svg',
-]
+const ICON_MAP: Record<string, LucideIcon> = {
+  users: Users,
+  compass: Compass,
+  star: Star,
+  award: Award,
+  globe: Globe,
+  heart: Heart,
+  shield: ShieldCheck,
+  trophy: Trophy,
+  medal: Medal,
+  'check-circle': CheckCircle2,
+}
+
+const DEFAULT_ICON_KEYS = ['users', 'compass', 'star', 'award'] as const
 
 const FALLBACK_ITEMS = [
-  { id: 1, count: 7684, suffix: '', label: 'Happy Traveller' },
-  { id: 2, count: 269, suffix: '+', label: 'Tour Completed' },
-  { id: 3, count: 99, suffix: '%', label: 'Total Reviews' },
-  { id: 4, count: 2368, suffix: '', label: 'Awards & Honors' },
+  { id: 1, iconName: 'users', count: 7684, suffix: '', label: 'Happy Traveller' },
+  { id: 2, iconName: 'compass', count: 269, suffix: '+', label: 'Tour Completed' },
+  { id: 3, iconName: 'star', count: 99, suffix: '%', label: 'Total Reviews' },
+  { id: 4, iconName: 'award', count: 2368, suffix: '', label: 'Awards & Honors' },
 ]
 
 const AchievementSection = ({
@@ -53,31 +62,31 @@ const AchievementSection = ({
         </div>
         <div className="achievement-wrapper">
           <div className="row">
-            {items.map((item, index) => (
-              <div
-                key={item.id ?? index}
-                className="col-lg-3 col-md-6 wow fadeInUp"
-                data-wow-delay={`${(index + 1) * 0.2}s`}
-              >
-                <div className="achievement-items">
-                  <div className="content">
-                    <div className="icon">
-                      <Image
-                        src={STATIC_ICONS[index % STATIC_ICONS.length]}
-                        alt="icon"
-                        width={40}
-                        height={40}
-                      />
+            {items.map((item, index) => {
+              const iconKey = item.iconName?.toLowerCase() ?? DEFAULT_ICON_KEYS[index % DEFAULT_ICON_KEYS.length]
+              const IconComponent = ICON_MAP[iconKey] ?? Award
+
+              return (
+                <div
+                  key={item.id ?? index}
+                  className="col-lg-3 col-md-6 wow fadeInUp"
+                  data-wow-delay={`${(index + 1) * 0.2}s`}
+                >
+                  <div className="achievement-items">
+                    <div className="content">
+                      <div className="icon">
+                        <IconComponent size={36} color="#1a3272" />
+                      </div>
+                      <h3 className="number">
+                        <span className="count">{item.count}</span>
+                        {item.suffix || ''}
+                      </h3>
+                      <h5>{item.label}</h5>
                     </div>
-                    <h3 className="number">
-                      <span className="count">{item.count}</span>
-                      {item.suffix || ''}
-                    </h3>
-                    <h5>{item.label}</h5>
                   </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </div>
       </div>

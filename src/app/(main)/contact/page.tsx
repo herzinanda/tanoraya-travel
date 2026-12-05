@@ -9,28 +9,43 @@ import ContactInfo from '@/component/main/contact/ContactInfo'
 import ContactSection from '@/component/main/contact/ContactSection'
 import MapSection from '@/component/main/contact/MapSection'
 import Breadcrumbs from '@/component/main/shared/Breadcrumbs'
+import { getContactPage, getSiteSettings } from '@/data/loader'
+import { resolveBreadcrumbImage } from '@/utils/breadcrumb-image'
 import React from 'react'
 
 const breadcrumbData = {
   pageTitle: "Contact Us",
-  bgImage: "/img/breadcrumb/breadcrumb.jpg",
   items: [
     { label: "Home", href: "/" },
     { label: "Contact Us", href: "/contact" },
   ]
 }
 
-const Contact = () => {
+const Contact = async () => {
+  const [settingsRes, contactPageRes] = await Promise.all([
+    getSiteSettings().catch(() => null),
+    getContactPage().catch(() => null),
+  ])
+  const settings = settingsRes?.data
+  const contactPage = contactPageRes?.data
+
   return (
     <>
-        <Breadcrumbs 
+        <Breadcrumbs
           pageTitle={breadcrumbData.pageTitle}
-          bgImage={breadcrumbData.bgImage}
+          bgImage={resolveBreadcrumbImage(contactPage?.breadcrumbImage?.url, settings?.defaultBreadcrumbImage?.url)}
           items={breadcrumbData.items}
         />
-        <ContactInfo />
-        <ContactSection />
-        <MapSection />
+        <ContactInfo address={settings?.address} phone={settings?.phone} email={settings?.email} />
+        <ContactSection
+          phone={settings?.phone}
+          subtitle={contactPage?.subtitle}
+          title={contactPage?.title}
+          thumbnailUrl={contactPage?.thumbnailImage?.url}
+          formTitle={contactPage?.formTitle}
+          formDescription={contactPage?.formDescription}
+        />
+        <MapSection embedUrl={settings?.googleMapsEmbedUrl} />
     </>
   )
 }

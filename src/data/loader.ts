@@ -226,14 +226,61 @@ export async function getFAQs() {
 }
 
 export async function getPrivacyPolicy() {
-  const query = qs.stringify({ fields: ['content', 'lastUpdated'] });
+  const query = qs.stringify({
+    fields: ['content', 'lastUpdated'],
+    populate: {
+      breadcrumbImage: { fields: ["url", "alternativeText"] },
+    },
+  });
   const url = new URL(`/api/privacy-policy?${query}`, BASE_URL);
+  return fetchAPI(url.href, { method: 'GET', next: { revalidate: 3600, tags: ["strapi"] } });
+}
+
+export async function getFAQPage() {
+  const query = qs.stringify({
+    populate: {
+      breadcrumbImage: { fields: ["url", "alternativeText"] },
+    },
+  });
+  const url = new URL(`/api/faq-page?${query}`, BASE_URL);
   return fetchAPI(url.href, { method: 'GET', next: { revalidate: 3600, tags: ["strapi"] } });
 }
 
 export async function getTermsOfUse() {
   const query = qs.stringify({ fields: ['content', 'lastUpdated'] });
   const url = new URL(`/api/terms-of-use?${query}`, BASE_URL);
+  return fetchAPI(url.href, { method: 'GET', next: { revalidate: 3600, tags: ["strapi"] } });
+}
+
+export async function getContactPage() {
+  const query = qs.stringify({
+    populate: {
+      thumbnailImage: { fields: ["url", "alternativeText"] },
+      breadcrumbImage: { fields: ["url", "alternativeText"] },
+    },
+  });
+  const url = new URL(`/api/contact-page?${query}`, BASE_URL);
+  return fetchAPI(url.href, { method: "GET", next: { revalidate: 3600, tags: ["strapi"] } });
+}
+
+export async function getSiteSettings() {
+  const query = qs.stringify({
+    fields: [
+      'phone',
+      'email',
+      'address',
+      'googleMapsEmbedUrl',
+      'whatsappNumber',
+      'facebookUrl',
+      'instagramUrl',
+      'twitterUrl',
+      'youtubeUrl',
+    ],
+    populate: {
+      defaultBreadcrumbImage: { fields: ["url", "alternativeText"] },
+    },
+  });
+  const url = new URL(`/api/site-setting?${query}`, BASE_URL);
   return fetchAPI(url.href, { method: 'GET', next: { revalidate: 3600, tags: ["strapi"] } });
 }
 
@@ -339,11 +386,6 @@ export async function getAboutPage() {
           },
           "blocks.home-testimonials": {
             populate: {
-              testimonialItems: {
-                populate: {
-                  avatar: { fields: ["url", "alternativeText"] },
-                },
-              },
               button: true,
             },
           },
