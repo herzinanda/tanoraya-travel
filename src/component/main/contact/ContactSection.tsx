@@ -3,8 +3,26 @@
 import Image from 'next/image'
 import { useState } from 'react'
 import { submitContact } from '@/app/actions/contact'
+import { getStrapiMedia } from '@/component/main/home/StrapiImage'
 
-const ContactSection = () => {
+type ContactSectionProps = {
+  phone?: string;
+  subtitle?: string;
+  title?: string;
+  thumbnailUrl?: string;
+  formTitle?: string;
+  formDescription?: string;
+}
+
+const ContactSection = ({
+  phone = '+62 811 6666 666',
+  subtitle = 'Contact Us',
+  title = "Let's Plan Your Dream Journey Together",
+  thumbnailUrl,
+  formTitle = 'Fill The Contact Form',
+  formDescription = "Feel free to contact us, we don't spam your email",
+}: Readonly<ContactSectionProps>) => {
+  const thumbSrc = (thumbnailUrl ? getStrapiMedia(thumbnailUrl) : null) ?? '/img/contact/1.jpg'
   const [form, setForm] = useState({ name: '', phone: '', email: '', message: '' })
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
@@ -38,24 +56,24 @@ const ContactSection = () => {
           <div className="col-lg-6">
             <div className="contact-wrapper">
               <div className="section-title">
-                <span className="sub-title wow fadeInUp">Contact Us</span>
+                <span className="sub-title wow fadeInUp">{subtitle}</span>
                 <h2 className="wow fadeInUp" data-wow-delay=".3s">
-                  Let&apos;s Plan Your Dream Journey Together
+                  {title}
                 </h2>
               </div>
               <div className="contact-thumb">
-                <Image src="/img/contact/1.jpg" className="ex" alt="img" width={563} height={370} />
+                <Image src={thumbSrc} className="ex" alt="img" width={563} height={370} unoptimized={!!thumbnailUrl} />
                 <h4>
                   <Image src="/img/icon/phone.svg" alt="img" width={35} height={35} />
-                  <a href="tel:+6281166666666">+62 811 6666 666</a>
+                  <a href={`tel:${phone.replace(/\s+/g, '')}`}>{phone}</a>
                 </h4>
               </div>
             </div>
           </div>
           <div className="col-lg-6">
             <div className="contact-form style-2">
-              <h3>Fill The Contact Form</h3>
-              <p>Feel free to contact us, we don&apos;t spam your email</p>
+              <h3>{formTitle}</h3>
+              <p>{formDescription}</p>
 
               {success ? (
                 <div style={{ padding: 20, background: '#f0faf0', borderRadius: 8, color: '#27ae60', marginTop: 16 }}>

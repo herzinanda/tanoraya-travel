@@ -4,15 +4,10 @@ import { Metadata } from 'next'
 import Breadcrumbs from '@/component/main/shared/Breadcrumbs'
 import { RichTextRenderer } from '@/component/main/articles/RichTextRenderer'
 import ShareButtons from '@/component/main/articles/ShareButtons'
-import { getArticleBySlug, getArticles, getRelatedArticles } from '@/data/loader'
+import { getArticleBySlug, getArticles, getRelatedArticles, getSiteSettings } from '@/data/loader'
 import RelatedArticles from '@/component/main/articles/RelatedArticles'
-import { getStrapiURL } from '@/utils/get-strapi-url'
-
-function getImageUrl(url: string | null | undefined): string | null {
-  if (!url) return null
-  if (url.startsWith('http')) return url
-  return new URL(url, getStrapiURL()).href
-}
+import { resolveBreadcrumbImage } from '@/utils/breadcrumb-image'
+import { getStrapiMedia } from '@/component/main/home/StrapiImage'
 
 function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString('en-US', {
@@ -81,14 +76,16 @@ export default async function ArticleDetailPage({
     } catch {}
   }
 
-  const featuredImgUrl = getImageUrl(article.coverImage?.url)
+  const settingsRes = await getSiteSettings().catch(() => null)
+  const featuredImgUrl = getStrapiMedia(article.coverImage?.url ?? null)
+  const bgImage = resolveBreadcrumbImage(article.coverImage?.url, settingsRes?.data?.defaultBreadcrumbImage?.url)
   const publishDate = formatDate(article.publishedAt ?? new Date().toISOString())
 
   return (
     <>
       <Breadcrumbs
         pageTitle={article.title}
-        bgImage={featuredImgUrl ?? '/img/breadcrumb/breadcrumb.jpg'}
+        bgImage={bgImage}
         items={[
           { label: 'Home', href: '/' },
           { label: 'Travel Blog', href: '/articles' },

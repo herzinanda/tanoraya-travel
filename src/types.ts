@@ -142,6 +142,7 @@ export interface AboutHeroProps extends Base<"blocks.about-hero"> {
 
 export interface AchievementItemProps {
   id?: number;
+  iconName?: string;
   count: number;
   suffix?: string;
   label: string;
